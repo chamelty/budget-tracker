@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budget Tracker 🇹🇭</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1916;
+    --surface2: #242220;
+    --border: #2e2c28;
+    --accent: #e8c547;
+    --accent2: #f0a050;
+    --credit: #7eb8f7;
+    --cash: #6dd8a0;
+    --text: #f0ede8;
+    --muted: #7a7670;
+    --danger: #f07070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 32px;
+    animation: fadeDown 0.6s ease;
+  }
+
+  .header h1 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 2.4rem;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: 'DM Mono', monospace;
+    margin-top: 6px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Summary Cards */
+  .summary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+    animation: fadeUp 0.5s ease 0.1s both;
+  }
+
+  .summary-grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease 0.2s both;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+  }
+
+  .card-label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  .card-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    line-height: 1;
+  }
+
+  .card-sub {
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .card.accent { border-color: var(--accent); }
+  .card.credit-card { border-color: var(--credit); }
+  .card.cash-card { border-color: var(--cash); }
+  .card.danger-card { border-color: var(--danger); }
+
+  .val-accent { color: var(--accent); }
+  .val-credit { color: var(--credit); }
+  .val-cash { color: var(--cash); }
+  .val-danger { color: var(--danger); }
+
+  /* Progress Bar */
+  .progress-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease 0.3s both;
+  }
+
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-label span:first-child {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .progress-label span:last-child {
+    font-size: 0.75rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--text);
+  }
+
+  .progress-bar-bg {
+    height: 8px;
+    background: var(--surface2);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-bar-fill.credit { background: var(--credit); }
+  .progress-bar-fill.cash { background: var(--cash); }
+
+  /* Add Expense */
+  .section-title {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 12px;
+  }
+
+  .add-form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.5s ease 0.4s both;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group label {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .form-group input,
+  .form-group select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+    -webkit-appearance: none;
+  }
+
+  .form-group input:focus,
+  .form-group select:focus {
+    border-color: var(--accent);
+  }
+
+  .form-group select option {
+    background: var(--surface2);
+  }
+
+  .type-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .type-btn {
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    font-weight: 500;
+  }
+
+  .type-btn.active-credit {
+    border-color: var(--credit);
+    color: var(--credit);
+    background: rgba(126, 184, 247, 0.1);
+  }
+
+  .type-btn.active-cash {
+    border-color: var(--cash);
+    color: var(--cash);
+    background: rgba(109, 216, 160, 0.1);
+  }
+
+  .add-btn {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.1s;
+    letter-spacing: 0.5px;
+  }
+
+  .add-btn:active { transform: scale(0.98); opacity: 0.85; }
+
+  /* Transaction List */
+  .tx-list {
+    animation: fadeUp 0.5s ease 0.5s both;
+  }
+
+  .tx-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .tx-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
+
+  .tx-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .tx-dot.credit { background: var(--credit); }
+  .tx-dot.cash { background: var(--cash); }
+
+  .tx-info { min-width: 0; }
+
+  .tx-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tx-meta {
+    font-size: 0.65rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .tx-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+
+  .tx-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  .tx-amount.credit { color: var(--credit); }
+  .tx-amount.cash { color: var(--cash); }
+
+  .tx-del {
+    background: none;
+    border: none;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    padding: 2px 6px;
+    border-radius: 6px;
+    transition: color 0.2s;
+  }
+
+  .tx-del:hover { color: var(--danger); }
+
+  .empty-state {
+    text-align: center;
+    padding: 32px;
+    color: var(--muted);
+    font-size: 0.8rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Currency toggle */
+  .currency-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    animation: fadeUp 0.5s ease 0.05s both;
+  }
+
+  .currency-toggle {
+    display: flex;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 3px;
+    gap: 2px;
+  }
+
+  .cur-btn {
+    padding: 5px 14px;
+    border-radius: 99px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .cur-btn.active {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 600;
+  }
+
+  .rate-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateX(-8px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Budget setup modal */
+  .setup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 24px;
+  }
+
+  .setup-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px;
+    width: 100%;
+    max-width: 360px;
+    animation: fadeUp 0.4s ease;
+  }
+
+  .setup-box h2 {
+    font-family: 'Instrument Serif', serif;
+    font-size: 1.6rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .setup-box p {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 20px;
+  }
+
+  .setup-field {
+    margin-bottom: 14px;
+  }
+
+  .setup-field label {
+    display: block;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    margin-bottom: 6px;
+  }
+
+  .setup-field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .setup-field input:focus { border-color: var(--accent); }
+
+  .setup-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: var(--bg);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: opacity 0.2s;
+  }
+
+  .reset-btn {
+    background: none;
+    border: none;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    cursor: pointer;
+    text-decoration: underline;
+    display: block;
+    margin: 0 auto;
+    padding: 8px;
+  }
+
+  .edit-budget-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    cursor: pointer;
+    border-radius: 8px;
+    padding: 6px 12px;
+    transition: all 0.2s;
+  }
+
+  .edit-budget-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .bottom-row {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+  }
+</style>
+</head>
+<body>
+
+<!-- Setup Modal -->
+<div class="setup-overlay" id="setupOverlay">
+  <div class="setup-box">
+    <h2>ตั้ง Budget 💛</h2>
+    <p>กรอก budget ก่อนเริ่มใช้งาน</p>
+    <div class="setup-field">
+      <label>💳 Credit Budget (THB)</label>
+      <input type="number" id="setupCredit" placeholder="เช่น 50000" />
+    </div>
+    <div class="setup-field">
+      <label>💵 Cash Budget (THB)</label>
+      <input type="number" id="setupCash" placeholder="เช่น 75000" />
+    </div>
+    <div class="setup-field">
+      <label>อัตราแลกเปลี่ยน USD → THB</label>
+      <input type="number" id="setupRate" placeholder="เช่น 34" value="34" />
+    </div>
+    <button class="setup-btn" onclick="saveSetup()">เริ่มเลย →</button>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app" style="display:none; max-width: 420px; margin: 0 auto;">
+  <div class="header">
+    <h1>Thailand Trip 🇹🇭</h1>
+    <p id="tripDates">Budget Tracker</p>
+  </div>
+
+  <!-- Currency Toggle -->
+  <div class="currency-row">
+    <span class="rate-label" id="rateLabel">1 USD = 34 THB</span>
+    <div class="currency-toggle">
+      <button class="cur-btn active" id="btnTHB" onclick="setCurrency('THB')">THB ฿</button>
+      <button class="cur-btn" id="btnUSD" onclick="setCurrency('USD')">USD $</button>
+    </div>
+  </div>
+
+  <!-- Summary Top -->
+  <div class="summary-grid">
+    <div class="card accent">
+      <div class="card-label">Budget รวม</div>
+      <div class="card-value val-accent" id="totalBudget">฿0</div>
+      <div class="card-sub" id="totalBudgetUSD"></div>
+    </div>
+    <div class="card danger-card">
+      <div class="card-label">คงเหลือรวม</div>
+      <div class="card-value" id="totalRemain">฿0</div>
+      <div class="card-sub" id="totalSpent"></div>
+    </div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="card credit-card">
+      <div class="card-label">💳 Credit คงเหลือ</div>
+      <div class="card-value val-credit" id="creditRemain">฿0</div>
+      <div class="card-sub" id="creditSpentLabel"></div>
+    </div>
+    <div class="card cash-card">
+      <div class="card-label">💵 Cash คงเหลือ</div>
+      <div class="card-value val-cash" id="cashRemain">฿0</div>
+      <div class="card-sub" id="cashSpentLabel"></div>
+    </div>
+  </div>
+
+  <!-- Progress Bars -->
+  <div class="progress-section">
+    <div class="progress-label">
+      <span>💳 Credit ใช้ไป</span>
+      <span id="creditPct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill credit" id="creditBar" style="width:0%"></div>
+    </div>
+    <div class="progress-label" style="margin-top:10px">
+      <span>💵 Cash ใช้ไป</span>
+      <span id="cashPct">0%</span>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill cash" id="cashBar" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Add Expense -->
+  <div class="add-form">
+    <div class="section-title">+ เพิ่มรายจ่าย</div>
+    <div class="type-toggle">
+      <button class="type-btn active-credit" id="btnCredit" onclick="setType('credit')">💳 Credit</button>
+      <button class="type-btn" id="btnCash" onclick="setType('cash')">💵 Cash</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>รายการ</label>
+        <input type="text" id="inputName" placeholder="เช่น ข้าวผัด" />
+      </div>
+      <div class="form-group">
+        <label>จำนวน (<span id="curLabel">THB</span>)</label>
+        <input type="number" id="inputAmount" placeholder="0" />
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>หมวดหมู่</label>
+        <select id="inputCat">
+          <option value="🍜 อาหาร">🍜 อาหาร</option>
+          <option value="🚗 เดินทาง">🚗 เดินทาง</option>
+          <option value="🛍️ ช้อปปิ้ง">🛍️ ช้อปปิ้ง</option>
+          <option value="🏨 ที่พัก">🏨 ที่พัก</option>
+          <option value="💊 สุขภาพ">💊 สุขภาพ</option>
+          <option value="🎉 ความบันเทิง">🎉 ความบันเทิง</option>
+          <option value="📦 อื่นๆ">📦 อื่นๆ</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>วันที่</label>
+        <input type="date" id="inputDate" />
+      </div>
+    </div>
+    <button class="add-btn" onclick="addExpense()">เพิ่มรายจ่าย</button>
+  </div>
+
+  <!-- Transaction List -->
+  <div class="tx-list">
+    <div class="section-title">รายการทั้งหมด</div>
+    <div id="txList"></div>
+  </div>
+
+  <div class="bottom-row">
+    <button class="edit-budget-btn" onclick="openEditBudget()">✏️ แก้ Budget</button>
+    <button class="reset-btn" onclick="resetAll()">รีเซ็ตทั้งหมด</button>
+  </div>
+</div>
+
+<!-- Edit Budget Modal -->
+<div class="setup-overlay" id="editOverlay" style="display:none;">
+  <div class="setup-box">
+    <h2>แก้ Budget 💛</h2>
+    <p>รายจ่ายที่บันทึกไว้จะยังอยู่นะคะ</p>
+    <div class="setup-field">
+      <label>💳 Credit Budget (THB)</label>
+      <input type="number" id="editCredit" />
+    </div>
+    <div class="setup-field">
+      <label>💵 Cash Budget (THB)</label>
+      <input type="number" id="editCash" />
+    </div>
+    <div class="setup-field">
+      <label>อัตราแลกเปลี่ยน USD → THB</label>
+      <input type="number" id="editRate" />
+    </div>
+    <button class="setup-btn" onclick="saveEditBudget()">บันทึก →</button>
+    <button class="reset-btn" onclick="closeEditBudget()">ยกเลิก</button>
+  </div>
+</div>
+
+<script>
+  let state = {
+    currency: 'THB',
+    rate: 34,
+    creditBudget: 0,
+    cashBudget: 0,
+    expenses: [],
+    type: 'credit'
+  };
+
+  function loadState() {
+    const saved = localStorage.getItem('thaibudget');
+    if (saved) {
+      state = { ...state, ...JSON.parse(saved) };
+      return true;
+    }
+    return false;
+  }
+
+  function saveState() {
+    localStorage.setItem('thaibudget', JSON.stringify(state));
+  }
+
+  function saveSetup() {
+    const c = parseFloat(document.getElementById('setupCredit').value);
+    const ca = parseFloat(document.getElementById('setupCash').value);
+    const r = parseFloat(document.getElementById('setupRate').value);
+    if (!c || !ca || !r) { alert('กรอกให้ครบนะคะ!'); return; }
+    state.creditBudget = c;
+    state.cashBudget = ca;
+    state.rate = r;
+    saveState();
+    document.getElementById('setupOverlay').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    render();
+  }
+
+  function setType(t) {
+    state.type = t;
+    document.getElementById('btnCredit').className = 'type-btn' + (t === 'credit' ? ' active-credit' : '');
+    document.getElementById('btnCash').className = 'type-btn' + (t === 'cash' ? ' active-cash' : '');
+  }
+
+  function setCurrency(cur) {
+    state.currency = cur;
+    document.getElementById('btnTHB').className = 'cur-btn' + (cur === 'THB' ? ' active' : '');
+    document.getElementById('btnUSD').className = 'cur-btn' + (cur === 'USD' ? ' active' : '');
+    document.getElementById('curLabel').textContent = cur;
+    render();
+  }
+
+  function fmt(thb) {
+    if (state.currency === 'USD') {
+      return '$' + (thb / state.rate).toFixed(0);
+    }
+    return '฿' + Math.round(thb).toLocaleString();
+  }
+
+  function toTHB(val) {
+    if (state.currency === 'USD') return val * state.rate;
+    return val;
+  }
+
+  function addExpense() {
+    const name = document.getElementById('inputName').value.trim();
+    const amount = parseFloat(document.getElementById('inputAmount').value);
+    const cat = document.getElementById('inputCat').value;
+    const date = document.getElementById('inputDate').value;
+    if (!name || !amount) { alert('กรอกชื่อและจำนวนด้วยนะคะ'); return; }
+    state.expenses.unshift({
+      id: Date.now(),
+      name, cat, date,
+      amount: toTHB(amount),
+      type: state.type
+    });
+    document.getElementById('inputName').value = '';
+    document.getElementById('inputAmount').value = '';
+    saveState();
+    render();
+  }
+
+  function deleteExpense(id) {
+    state.expenses = state.expenses.filter(e => e.id !== id);
+    saveState();
+    render();
+  }
+
+  function render() {
+    document.getElementById('rateLabel').textContent = `1 USD = ${state.rate} THB`;
+
+    const creditSpent = state.expenses.filter(e => e.type === 'credit').reduce((s, e) => s + e.amount, 0);
+    const cashSpent = state.expenses.filter(e => e.type === 'cash').reduce((s, e) => s + e.amount, 0);
+    const creditRemain = state.creditBudget - creditSpent;
+    const cashRemain = state.cashBudget - cashSpent;
+    const totalBudget = state.creditBudget + state.cashBudget;
+    const totalSpent = creditSpent + cashSpent;
+    const totalRemain = totalBudget - totalSpent;
+
+    document.getElementById('totalBudget').textContent = fmt(totalBudget);
+    document.getElementById('totalBudgetUSD').textContent = state.currency === 'THB' ? `$${(totalBudget/state.rate).toFixed(0)} USD` : `฿${Math.round(totalBudget).toLocaleString()} THB`;
+    document.getElementById('totalRemain').textContent = fmt(totalRemain);
+    document.getElementById('totalRemain').style.color = totalRemain < 0 ? 'var(--danger)' : 'var(--text)';
+    document.getElementById('totalSpent').textContent = `ใช้ไปแล้ว ${fmt(totalSpent)}`;
+
+    document.getElementById('creditRemain').textContent = fmt(creditRemain);
+    document.getElementById('creditSpentLabel').textContent = `ใช้ ${fmt(creditSpent)} / ${fmt(state.creditBudget)}`;
+    document.getElementById('cashRemain').textContent = fmt(cashRemain);
+    document.getElementById('cashSpentLabel').textContent = `ใช้ ${fmt(cashSpent)} / ${fmt(state.cashBudget)}`;
+
+    const cp = Math.min(100, (creditSpent / state.creditBudget) * 100) || 0;
+    const cap = Math.min(100, (cashSpent / state.cashBudget) * 100) || 0;
+    document.getElementById('creditBar').style.width = cp + '%';
+    document.getElementById('cashBar').style.width = cap + '%';
+    document.getElementById('creditPct').textContent = cp.toFixed(0) + '%';
+    document.getElementById('cashPct').textContent = cap.toFixed(0) + '%';
+
+    const list = document.getElementById('txList');
+    if (state.expenses.length === 0) {
+      list.innerHTML = '<div class="empty-state">ยังไม่มีรายจ่าย<br>เพิ่มรายการด้านบนได้เลย ✨</div>';
+      return;
+    }
+    list.innerHTML = state.expenses.map(e => `
+      <div class="tx-item">
+        <div class="tx-left">
+          <div class="tx-dot ${e.type}"></div>
+          <div class="tx-info">
+            <div class="tx-name">${e.name}</div>
+            <div class="tx-meta">${e.cat} · ${e.date || '—'}</div>
+          </div>
+        </div>
+        <div class="tx-right">
+          <div class="tx-amount ${e.type}">${fmt(e.amount)}</div>
+          <button class="tx-del" onclick="deleteExpense(${e.id})">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function openEditBudget() {
+    document.getElementById('editCredit').value = state.creditBudget;
+    document.getElementById('editCash').value = state.cashBudget;
+    document.getElementById('editRate').value = state.rate;
+    document.getElementById('editOverlay').style.display = 'flex';
+  }
+
+  function closeEditBudget() {
+    document.getElementById('editOverlay').style.display = 'none';
+  }
+
+  function saveEditBudget() {
+    const c = parseFloat(document.getElementById('editCredit').value);
+    const ca = parseFloat(document.getElementById('editCash').value);
+    const r = parseFloat(document.getElementById('editRate').value);
+    if (!c || !ca || !r) { alert('กรอกให้ครบนะคะ!'); return; }
+    state.creditBudget = c;
+    state.cashBudget = ca;
+    state.rate = r;
+    saveState();
+    closeEditBudget();
+    render();
+  }
+
+  function resetAll() {
+    if (confirm('รีเซ็ตทุกอย่างเลยไหม?')) {
+      localStorage.removeItem('thaibudget');
+      location.reload();
+    }
+  }
+
+  // Init
+  document.getElementById('inputDate').valueAsDate = new Date();
+  if (loadState() && state.creditBudget > 0) {
+    document.getElementById('setupOverlay').style.display = 'none';
+    document.getElementById('app').style.display = 'block';
+    render();
+  }
+</script>
+</body>
+</html>
